@@ -1,0 +1,145 @@
+<div class="container">
+  <!-- Header con logout -->
+  <div class="header">
+    <h1>📦 Gestión de Productos - SERFINSA</h1>
+    <div class="user-info">
+      <span>Bienvenido, {{ currentUser?.firstName }} {{ currentUser?.lastName }}</span>
+      <button mat-button color="warn" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        Cerrar Sesión
+      </button>
+    </div>
+  </div>
+
+  <mat-card class="main-card">
+    <mat-card-header>
+      <mat-card-title>Lista de Productos</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Filtros de búsqueda -->
+      <div class="filters-section">
+        <div class="filter-row">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Buscar por nombre</mat-label>
+            <input matInput [(ngModel)]="searchTerm" placeholder="Ingresa el nombre del producto">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="type-field">
+            <mat-label>Tipo de producto</mat-label>
+            <mat-select [(ngModel)]="selectedProductType">
+              <mat-option [value]="null">Todos los tipos</mat-option>
+              <mat-option *ngFor="let type of productTypes" [value]="type.id">
+                {{ type.name }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <button mat-raised-button color="primary" (click)="buscar()">
+            <mat-icon>search</mat-icon>
+            Buscar
+          </button>
+
+          <button mat-button (click)="limpiarFiltros()">
+            <mat-icon>clear</mat-icon>
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <!-- Botón nuevo producto -->
+      <div class="actions-section">
+        <button mat-raised-button color="primary" (click)="nuevo()">
+          <mat-icon>add</mat-icon>
+          Nuevo Producto
+        </button>
+      </div>
+
+      <!-- Tabla de productos -->
+      <div class="table-container">
+        <div *ngIf="isLoading" class="loading-container">
+          <mat-spinner></mat-spinner>
+          <p>Cargando productos...</p>
+        </div>
+
+        <table mat-table [dataSource]="productos" class="products-table" *ngIf="!isLoading">
+          
+          <!-- Nombre -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Nombre</th>
+            <td mat-cell *matCellDef="let p">{{ p.name }}</td>
+          </ng-container>
+
+          <!-- Descripción -->
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef>Descripción</th>
+            <td mat-cell *matCellDef="let p">{{ p.description || 'Sin descripción' }}</td>
+          </ng-container>
+
+          <!-- Precio -->
+          <ng-container matColumnDef="price">
+            <th mat-header-cell *matHeaderCellDef>Precio</th>
+            <td mat-cell *matCellDef="let p">${{ p.price | number:'1.2-2' }}</td>
+          </ng-container>
+
+          <!-- Stock -->
+          <ng-container matColumnDef="stock">
+            <th mat-header-cell *matHeaderCellDef>Stock</th>
+            <td mat-cell *matCellDef="let p">
+              <span [class]="p.stock < 10 ? 'low-stock' : ''">{{ p.stock }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Tipo de Producto -->
+          <ng-container matColumnDef="productTypeName">
+            <th mat-header-cell *matHeaderCellDef>Tipo</th>
+            <td mat-cell *matCellDef="let p">
+              <mat-chip *ngIf="p.productTypeName" [color]="'primary'" selected>
+                {{ p.productTypeName }}
+              </mat-chip>
+              <span *ngIf="!p.productTypeName">Sin tipo</span>
+            </td>
+          </ng-container>
+
+          <!-- Creado por -->
+          <ng-container matColumnDef="createdByFullName">
+            <th mat-header-cell *matHeaderCellDef>Creado por</th>
+            <td mat-cell *matCellDef="let p">{{ p.createdByFullName || 'N/A' }}</td>
+          </ng-container>
+
+          <!-- Acciones -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Acciones</th>
+            <td mat-cell *matCellDef="let p">
+              <button mat-icon-button 
+                      color="primary" 
+                      (click)="editar(p.id)"
+                      [disabled]="!canEdit(p)"
+                      matTooltip="Editar">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button 
+                      color="warn" 
+                      (click)="eliminar(p.id)"
+                      [disabled]="!canDelete(p)"
+                      matTooltip="Eliminar">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <!-- Render headers and rows -->
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        <!-- Mensaje cuando no hay productos -->
+        <div *ngIf="!isLoading && productos.length === 0" class="no-products">
+          <mat-icon>inbox</mat-icon>
+          <p>No se encontraron productos</p>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
