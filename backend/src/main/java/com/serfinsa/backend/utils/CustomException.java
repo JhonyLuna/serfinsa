@@ -1,0 +1,26 @@
+package com.serfinsa.backend.utils;
+
+public class CustomException extends RuntimeException {
+    private final ErrorType errorType;
+    private final String entityName;
+
+    public CustomException(ErrorType errorType, String entityName) {
+        super(errorType.getMessage() + ": " + entityName);
+        this.errorType = errorType;
+        this.entityName = entityName;
+    }
+
+    public CustomException(String message, ErrorType errorType) {
+        super(message);
+        this.errorType = errorType;
+        this.entityName = null;
+    }
+
+    public ErrorType getErrorType() {
+        return errorType;
+    }
+
+    public String getEntityName() {
+        return entityName;
+    }
+}
